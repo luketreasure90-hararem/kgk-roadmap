@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KGK IBP — Vehicle Setup Roadmap</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #ffffff;
+    --bg2: #f7f6f2;
+    --bg3: #f1efe8;
+    --text: #1a1a18;
+    --text2: #5f5e5a;
+    --text3: #888780;
+    --border: rgba(0,0,0,0.12);
+    --border2: rgba(0,0,0,0.2);
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1c1a;
+      --bg2: #242422;
+      --bg3: #2c2c2a;
+      --text: #e8e6de;
+      --text2: #a8a69e;
+      --text3: #6e6c66;
+      --border: rgba(255,255,255,0.1);
+      --border2: rgba(255,255,255,0.18);
+    }
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 14px;
+    line-height: 1.5;
+    padding: 16px;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+
+  .hdr { padding: 14px 0 10px; border-bottom: 0.5px solid var(--border); margin-bottom: 0; }
+  .hdr h1 { font-size: 17px; font-weight: 500; color: var(--text); }
+  .hdr p { font-size: 12px; color: var(--text2); margin-top: 3px; }
+
+  .filters {
+    display: flex; gap: 6px; padding: 10px 0;
+    border-bottom: 0.5px solid var(--border); flex-wrap: wrap;
+  }
+  .pill {
+    font-size: 11px; padding: 3px 10px; border-radius: 20px;
+    border: 0.5px solid var(--border2); cursor: pointer;
+    color: var(--text2); background: var(--bg);
+    transition: all .15s; user-select: none;
+  }
+  .pill.active { color: var(--text); border-color: var(--border2); background: var(--bg2); font-weight: 500; }
+  .pill.luke.active  { background: #D6E4FF; border-color: #6699CC; color: #003380; }
+  .pill.tobias.active{ background: #D6F0E0; border-color: #52A872; color: #1a6636; }
+  .pill.joint.active { background: #FFF3CD; border-color: #D4A017; color: #7a5500; }
+
+  .timeline { overflow-x: auto; padding: 12px 0 16px; }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 100px repeat(6, 1fr);
+    gap: 0;
+    min-width: 700px;
+  }
+
+  .week-hdr {
+    font-size: 11px; font-weight: 500; color: var(--text2);
+    padding: 6px 6px 10px; text-align: center;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .row-label {
+    font-size: 11px; color: var(--text2);
+    padding: 6px 8px 4px 0;
+    display: flex; align-items: flex-start;
+    border-bottom: 0.5px solid var(--border);
+  }
+  .swim {
+    padding: 3px 4px; min-height: 28px;
+    border-bottom: 0.5px solid var(--border);
+    border-right: 0.5px solid var(--border);
+  }
+  .swim:last-child { border-right: none; }
+
+  .card {
+    border-radius: 4px; padding: 3px 6px;
+    font-size: 11px; line-height: 1.35; margin-bottom: 3px;
+    cursor: pointer; transition: opacity .15s;
+    border: 0.5px solid transparent;
+  }
+  .card.luke   { background: #D6E4FF; color: #003380; border-color: #9AB8EE; }
+  .card.tobias { background: #D6F0E0; color: #1a6636; border-color: #7DC89A; }
+  .card.joint  { background: #FFF3CD; color: #7a5500; border-color: #EAC84A; }
+  .card.critical::before { content: "●"; font-size: 8px; margin-right: 3px; opacity: .7; }
+  .card.hidden { opacity: .15; pointer-events: none; }
+  .card:hover  { opacity: .75; }
+
+  .legend {
+    display: flex; gap: 14px; padding: 8px 0 10px;
+    border-top: 0.5px solid var(--border); flex-wrap: wrap;
+  }
+  .leg { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text2); }
+  .leg-dot { width: 10px; height: 10px; border-radius: 2px; }
+
+  .crit-section { padding: 12px 0 0; border-top: 0.5px solid var(--border); }
+  .crit-section h2 {
+    font-size: 11px; font-weight: 500; color: var(--text3);
+    margin-bottom: 8px; text-transform: uppercase; letter-spacing: .06em;
+  }
+  .cp-row {
+    display: grid; grid-template-columns: 24px 1fr 90px 70px;
+    gap: 8px; padding: 5px 0;
+    border-bottom: 0.5px solid var(--border);
+    align-items: center; font-size: 11px;
+  }
+  .cp-row:last-child { border-bottom: none; }
+  .cp-row.hdr-row { color: var(--text3); font-size: 10px; font-weight: 500; }
+  .cp-num {
+    width: 20px; height: 20px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 500;
+    background: var(--bg2); color: var(--text2);
+  }
+  .cp-title { color: var(--text); font-weight: 500; }
+  .cp-date  { color: var(--text2); font-size: 10px; }
+
+  .badge {
+    font-size: 10px; padding: 2px 7px; border-radius: 10px; font-weight: 500;
+  }
+  .badge.luke   { background: #D6E4FF; color: #003380; }
+  .badge.tobias { background: #D6F0E0; color: #1a6636; }
+  .badge.joint  { background: #FFF3CD; color: #7a5500; }
+
+  .tooltip {
+    position: fixed;
+    background: var(--bg);
+    border: 0.5px solid var(--border2);
+    border-radius: 6px;
+    padding: 8px 10px;
+    font-size: 11px;
+    max-width: 240px;
+    pointer-events: none;
+    z-index: 999;
+    display: none;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  }
+  .tooltip strong { display: block; margin-bottom: 3px; color: var(--text); font-size: 11px; }
+  .tooltip span   { color: var(--text2); }
+
+  .confid {
+    margin-top: 20px; padding-top: 10px;
+    border-top: 0.5px solid var(--border);
+    font-size: 10px; color: var(--text3); text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="tooltip" id="tt">
+  <strong id="tt-title"></strong>
+  <span id="tt-body"></span>
+</div>
+
+<div class="hdr">
+  <h1>KGK Iberian Property Partners — Vehicle Setup Roadmap</h1>
+  <p>16 March – 30 April 2026 &nbsp;·&nbsp; Luke Treasure &amp; Tobias Peterson &nbsp;·&nbsp; Confidential</p>
+</div>
+
+<div class="filters">
+  <span class="pill active" data-f="all">All tasks</span>
+  <span class="pill luke"   data-f="luke">Luke</span>
+  <span class="pill tobias" data-f="tobias">Tobias</span>
+  <span class="pill joint"  data-f="joint">Joint</span>
+  <span class="pill active" data-f="critical" id="crit-pill" style="margin-left:auto">● Critical only</span>
+</div>
+
+<div class="timeline">
+  <div class="grid" id="grid">
+    <div class="week-hdr" style="border-bottom:0.5px solid var(--border)"></div>
+    <div class="week-hdr">W1<br><span style="font-weight:400;font-size:10px">16–21 Mar</span></div>
+    <div class="week-hdr">W2<br><span style="font-weight:400;font-size:10px">24–28 Mar</span></div>
+    <div class="week-hdr">W3<br><span style="font-weight:400;font-size:10px">31 Mar–4 Apr</span></div>
+    <div class="week-hdr">W4<br><span style="font-weight:400;font-size:10px">7–11 Apr</span></div>
+    <div class="week-hdr">W5<br><span style="font-weight:400;font-size:10px">14–17 Apr</span></div>
+    <div class="week-hdr">W6<br><span style="font-weight:400;font-size:10px">22–30 Apr</span></div>
+  </div>
+</div>
+
+<div class="legend">
+  <div class="leg"><div class="leg-dot" style="background:#D6E4FF;border:0.5px solid #9AB8EE"></div>Luke</div>
+  <div class="leg"><div class="leg-dot" style="background:#D6F0E0;border:0.5px solid #7DC89A"></div>Tobias</div>
+  <div class="leg"><div class="leg-dot" style="background:#FFF3CD;border:0.5px solid #EAC84A"></div>Joint</div>
+  <div class="leg" style="margin-left:8px"><span style="font-size:10px;margin-right:2px">●</span> Critical task</div>
+</div>
+
+<div class="crit-section">
+  <h2>Critical path</h2>
+  <div class="cp-row hdr-row">
+    <div></div><div>Milestone</div><div>Deadline</div><div>Owner</div>
+  </div>
+</div>
+
+<p class="confid">KGK Iberian Property Partners &nbsp;·&nbsp; For internal use only</p>
+
+<script>
+const rows = [
+  {label:"Anchor &<br>Knutsson", swim:[
+    [
+      {o:"joint",  p:"critical", t:"Agree banking partner with Tobias",         d:"Leverage existing relationships for faster KYC"},
+      {o:"joint",  p:"critical", t:"Finalise pitch deck & anchor term summary",  d:"€[TBC] commitment, hurdle, carry, waterfall"},
+      {o:"joint",  p:"critical", t:"Align meeting narrative & ask",              d:"Talking points and precise ask for Knutsson meeting"},
+      {o:"tobias", p:"critical", t:"Contact Knutsson — schedule presentation",   d:"Stockholm preferred, before 28 Mar"},
+      {o:"luke",   p:"urgent",   t:"Draft LP side letter term sheet",            d:"€[TBC] commitment, preferred return, Advisory Board seat"}
+    ],
+    [
+      {o:"tobias", p:"critical", t:"Deliver anchor presentation to Knutsson",    d:"Target in-principle commitment"},
+      {o:"joint",  p:"critical", t:"Written follow-up same day as meeting",      d:"Agreed terms, next steps, side letter timeline"},
+      {o:"luke",   p:"urgent",   t:"Issue draft LP side letter to Knutsson",     d:"For review by his team or legal counsel"},
+      {o:"tobias", p:"ongoing",  t:"Maintain regular contact with Knutsson",     d:"Ongoing throughout"}
+    ],
+    [
+      {o:"tobias", p:"critical", t:"Follow up on LP side letter feedback",       d:"Coordinate any revisions"},
+      {o:"joint",  p:"critical", t:"Negotiate & finalise LP side letter",        d:"1–4 Apr"}
+    ],
+    [],
+    [
+      {o:"joint",  p:"critical", t:"Finalise LP side letter with Knutsson",      d:"14–15 Apr"},
+      {o:"joint",  p:"critical", t:"Execute anchor LP side letter",              d:"€[TBC] formally signed by Knutsson — by 17 Apr"},
+      {o:"luke",   p:"critical", t:"Issue capital call notice & subscription",   d:"For €[TBC] anchor commitment — 17 Apr"}
+    ],
+    [
+      {o:"luke",   p:"critical", t:"Confirm receipt of anchor capital",          d:"Into HoldCo SL account by 25 Apr"},
+      {o:"luke",   p:"critical", t:"Issue capital account confirmation",         d:"Subscription date, amount, share allocation — 25–28 Apr"}
+    ]
+  ]},
+  {label:"Legal &<br>incorp.", swim:[
+    [
+      {o:"luke",  p:"critical", t:"Shortlist 2–3 Spanish corporate law firms",   d:"Garrigues, Cuatrecasas, etc — 18–19 Mar"},
+      {o:"luke",  p:"critical", t:"Request fee proposals — confirm scope",       d:"HoldCo SL, Mgmt Co SL, estatutos, Mgmt Agreement, SHA"},
+      {o:"luke",  p:"critical", t:"Select & formally instruct legal counsel",    d:"After anchor engagement confirmed — 20 Mar"},
+      {o:"luke",  p:"critical", t:"Reserve name with Registro Mercantil",        d:"KGK Iberian Property Partners SL — 3–5 business days"},
+      {o:"luke",  p:"urgent",   t:"Agree share capital with lawyer",             d:"Recommend €10k–€25k for HoldCo SL"},
+      {o:"joint", p:"urgent",   t:"Confirm director structure",                  d:"Administradores solidarios, co-sig thresholds in Mgmt Agreement"},
+      {o:"joint", p:"urgent",   t:"Confirm Mgmt Co SL 50/50 ownership",         d:"Reflected in estatutos from incorporation"}
+    ],
+    [
+      {o:"luke",  p:"critical", t:"Review & approve estatutos sociales",         d:"Object clause covers inv. management, asset holding, advisory"},
+      {o:"luke",  p:"critical", t:"Book notary — w/c 31 Mar or 7 Apr",          d:"Confirm in-person or poder notarial needed"},
+      {o:"luke",  p:"urgent",   t:"Draft poder notarial if required",            d:"If either party cannot attend in person"},
+      {o:"joint", p:"urgent",   t:"Agree Mgmt Co SL name & approve estatutos",  d:"KGK IBP Management SL — same notary session as HoldCo"},
+      {o:"luke",  p:"urgent",   t:"Lawyer drafts Management Agreement",         d:"[TBC]% fee, [TBC]% carry above [TBC]% hurdle, key-man"},
+      {o:"luke",  p:"urgent",   t:"Lawyer drafts Mgmt Co SHA",                  d:"Deadlock, transfer restrictions, dividend policy — 50/50"}
+    ],
+    [
+      {o:"luke",  p:"critical", t:"Transfer share capital — certificado depósito", d:"Required by notary before appointment proceeds"},
+      {o:"joint", p:"critical", t:"Execute escritura — HoldCo SL",              d:"KGK Iberian Property Partners SL formally incorporated"},
+      {o:"joint", p:"critical", t:"Execute escritura — Mgmt Co SL same session", d:"50/50 ownership, dual administrador solidario confirmed"},
+      {o:"luke",  p:"critical", t:"Obtain copias autorizadas on day of notary", d:"Certified copies of both deeds"},
+      {o:"luke",  p:"critical", t:"File HoldCo SL with Registro Mercantil",     d:"2–4 weeks for full registration — 2–4 Apr"},
+      {o:"luke",  p:"critical", t:"File Mgmt Co SL simultaneously",             d:"2–4 Apr"},
+      {o:"luke",  p:"critical", t:"Apply for provisional CIF from AEAT",        d:"Modelo 036 — enables bank account activation"}
+    ],
+    [],
+    [
+      {o:"luke",  p:"urgent",   t:"Lawyer drafts Shareholders Agreement / LPA", d:"HoldCo SL: waterfall, LP rights, governance, key-man, transfers"}
+    ],
+    []
+  ]},
+  {label:"Banking", swim:[
+    [
+      {o:"luke",  p:"urgent",   t:"Contact selected bank — KYC requirements",   d:"Document list & indicative timeline — 18–21 Mar"}
+    ],
+    [
+      {o:"luke",  p:"urgent",   t:"Compile KYC pack",                           d:"Passports, proof of address, CVs, UBO forms, AML questionnaire"},
+      {o:"luke",  p:"urgent",   t:"Submit KYC pack to bank",                    d:"Before entity registration to minimise activation delay"}
+    ],
+    [],
+    [
+      {o:"luke",  p:"critical", t:"Provide provisional CIF & deed copies to bank", d:"Complete any outstanding KYC — 7 Apr"},
+      {o:"luke",  p:"critical", t:"Activate HoldCo SL current account — IBAN",  d:"By 11 Apr"},
+      {o:"joint", p:"critical", t:"Activate Mgmt Co SL operating account",      d:"Fund 6 months working capital €80k–€120k"},
+      {o:"joint", p:"urgent",   t:"Set up online banking & agree signatories",  d:"Both required above €10k threshold — 11 Apr"}
+    ],
+    [],
+    [
+      {o:"luke",  p:"urgent",   t:"Review Mgmt Co SL cash position",            d:"Confirm 6-month runway, flag any shortfall to Tobias — 22 Apr"}
+    ]
+  ]},
+  {label:"Governance<br>& ops", swim:[
+    [
+      {o:"luke",  p:"urgent",   t:"Register domain & set up email accounts",    d:"luke@, tobias@, info@ — 16 Mar"}
+    ],
+    [],
+    [
+      {o:"luke",  p:"urgent",   t:"Appoint Spanish gestoría",                   d:"Tax filings, VAT, quarterly submissions, payroll — 2–4 Apr"},
+      {o:"luke",  p:"urgent",   t:"Identify auditor",                           d:"Statutory audit & future investor reporting — 3–4 Apr"},
+      {o:"luke",  p:"urgent",   t:"File AEPD data protection registration",     d:"Required before processing LP personal data — 3–4 Apr"}
+    ],
+    [
+      {o:"joint", p:"critical", t:"Hold inaugural IC meeting",                  d:"Luke & Tobias as founding IC members — 7–8 Apr"},
+      {o:"joint", p:"critical", t:"Adopt IC Charter",                           d:"Quorum, voting thresholds, deal approval, key-man provisions"},
+      {o:"joint", p:"critical", t:"Adopt Investment Policy Statement",          d:"Retail primary, BCN/MAD, €5–20M, max 55% LTV, min 10% IRR"},
+      {o:"luke",  p:"urgent",   t:"Adopt AML/KYC policy",                       d:"Required under Spanish law before accepting third-party capital"},
+      {o:"joint", p:"urgent",   t:"Identify independent IC member",             d:"RICS-qualified, former institutional fund manager or senior RE lawyer"},
+      {o:"joint", p:"urgent",   t:"Set up shared deal tracking tool",           d:"Notion or equivalent — pipeline visibility for both — 9 Apr"}
+    ],
+    [
+      {o:"luke",  p:"urgent",   t:"Set up virtual data room",                   d:"SharePoint or Intralinks — upload deck, IM, estatutos, IC charter"}
+    ],
+    [
+      {o:"luke",  p:"urgent",   t:"Prepare first internal monthly report",      d:"Entity status, capital, pipeline, LP outreach, legal status — 30 Apr"},
+      {o:"joint", p:"urgent",   t:"Luke / Tobias April review call",            d:"All workstreams, May priorities, escalate any blockers — 30 Apr"}
+    ]
+  ]},
+  {label:"Deal<br>pipeline", swim:[
+    [],
+    [
+      {o:"luke",  p:"ongoing",  t:"Meet brokers — communicate inv. requirements", d:"€5–20M proximity retail etc — 24–28 Mar"}
+    ],
+    [],
+    [
+      {o:"luke",  p:"urgent",   t:"Off-market sourcing — BCN proximity retail",  d:"7–9 Apr"},
+      {o:"luke",  p:"urgent",   t:"Desktop underwriting on 2–3 strongest assets", d:"9–11 Apr"}
+    ],
+    [
+      {o:"luke",  p:"critical", t:"Submit non-binding LOI on strongest asset",   d:"14–15 Apr"},
+      {o:"luke",  p:"urgent",   t:"Obtain indicative senior debt terms",         d:"2 Spanish banks — confirm 45–55% LTV feasibility — 15–17 Apr"},
+      {o:"luke",  p:"urgent",   t:"Instruct technical due diligence firm",        d:"16 Apr"},
+      {o:"luke",  p:"urgent",   t:"Instruct legal due diligence",                d:"Title, planning, environmental, tenancy review — 16 Apr"}
+    ],
+    [
+      {o:"joint", p:"critical", t:"Review technical & legal DD reports",         d:"IC decision to proceed or withdraw — 22–25 Apr"},
+      {o:"luke",  p:"critical", t:"Negotiate exclusivity / reservation agreement", d:"With vendor if proceeding — 25–28 Apr"},
+      {o:"luke",  p:"urgent",   t:"Incorporate first asset-level SPV SL",        d:"Wholly-owned subsidiary of HoldCo SL — once exclusivity agreed"}
+    ]
+  ]},
+  {label:"Investor<br>relations", swim:[
+    [],
+    [],
+    [],
+    [
+      {o:"tobias", p:"urgent",  t:"Prepare 1-page investor teaser & intro email", d:"Swedish family office outreach via KGK network — 7–8 Apr"},
+      {o:"tobias", p:"urgent",  t:"Identify target Swedish family offices",       d:"Warm KGK introductions — 7 Apr"},
+      {o:"luke",   p:"ongoing", t:"Begin drafting full Information Memorandum",   d:"Target completion end of April for issue to prospective LPs"}
+    ],
+    [
+      {o:"tobias", p:"urgent",  t:"First introductory meetings — Swedish FOs",   d:"Share teaser; offer VDR access & IM on request — 14–17 Apr"},
+      {o:"tobias", p:"ongoing", t:"Follow up with IM & VDR within 24 hours",     d:"Post each meeting — ongoing"}
+    ],
+    [
+      {o:"tobias", p:"urgent",  t:"Second-round meetings — most engaged FOs",    d:"Present full IM once available — 22–30 Apr"},
+      {o:"tobias", p:"urgent",  t:"Target soft commitments €10–15M by end Apr",  d:"Build momentum toward Q3 first close"},
+      {o:"tobias", p:"ongoing", t:"Evaluate Scandinavian placement agent",        d:"If direct outreach is insufficient — decision by 30 Apr"}
+    ]
+  ]}
+];
+
+const cp = [
+  {n:"1",  t:"Knutsson presentation delivered",       d:"By 28 Mar", o:"tobias"},
+  {n:"2",  t:"Instruct Spanish legal counsel",         d:"20 Mar",    o:"luke"},
+  {n:"3",  t:"HoldCo SL name reserved",               d:"20 Mar",    o:"luke"},
+  {n:"4",  t:"Escritura de constitución executed",     d:"By 2 Apr",  o:"joint"},
+  {n:"5",  t:"Both SLs filed with Registro Mercantil", d:"By 4 Apr",  o:"luke"},
+  {n:"6",  t:"Provisional CIF from AEAT",              d:"By 7 Apr",  o:"luke"},
+  {n:"7",  t:"Corporate bank account live",            d:"By 11 Apr", o:"luke"},
+  {n:"8",  t:"Anchor LP side letter executed",         d:"By 17 Apr", o:"joint"},
+  {n:"9",  t:"€[TBC] anchor capital received",         d:"By 25 Apr", o:"luke"},
+  {n:"10", t:"First LOI submitted",                    d:"By 15 Apr", o:"luke"},
+];
+
+const grid = document.getElementById('grid');
+rows.forEach(row => {
+  const lbl = document.createElement('div');
+  lbl.className = 'row-label';
+  lbl.innerHTML = row.label;
+  grid.appendChild(lbl);
+
+  row.swim.forEach(week => {
+    const cell = document.createElement('div');
+    cell.className = 'swim';
+    week.forEach(task => {
+      const c = document.createElement('div');
+      c.className = `card ${task.o} ${task.p}`;
+      c.dataset.owner = task.o;
+      c.dataset.priority = task.p;
+      c.textContent = task.t;
+      c.addEventListener('mouseenter', e => {
+        const tt = document.getElementById('tt');
+        document.getElementById('tt-title').textContent = task.t;
+        document.getElementById('tt-body').textContent = task.d;
+        tt.style.display = 'block';
+        tt.style.left = Math.min(e.clientX + 14, window.innerWidth - 260) + 'px';
+        tt.style.top  = (e.clientY - 10) + 'px';
+      });
+      c.addEventListener('mouseleave', () => {
+        document.getElementById('tt').style.display = 'none';
+      });
+      cell.appendChild(c);
+    });
+    grid.appendChild(cell);
+  });
+});
+
+const cpSection = document.querySelector('.crit-section');
+cp.forEach(m => {
+  const r = document.createElement('div');
+  r.className = 'cp-row';
+  r.innerHTML = `
+    <div class="cp-num">${m.n}</div>
+    <div class="cp-title">${m.t}</div>
+    <div class="cp-date">${m.d}</div>
+    <div><span class="badge ${m.o}">${m.o.charAt(0).toUpperCase() + m.o.slice(1)}</span></div>
+  `;
+  cpSection.appendChild(r);
+});
+
+let activeOwner = 'all';
+let critOnly = true;
+
+function applyFilters() {
+  document.querySelectorAll('.card').forEach(c => {
+    const ownerOk    = activeOwner === 'all' || c.dataset.owner === activeOwner;
+    const critOk     = !critOnly || c.dataset.priority === 'critical';
+    c.classList.toggle('hidden', !(ownerOk && critOk));
+  });
+}
+applyFilters();
+
+document.querySelectorAll('.pill').forEach(p => {
+  p.addEventListener('click', () => {
+    const f = p.dataset.f;
+    if (f === 'critical') {
+      critOnly = !critOnly;
+      p.classList.toggle('active', critOnly);
+    } else {
+      document.querySelectorAll('.pill:not([data-f="critical"])').forEach(x => x.classList.remove('active'));
+      activeOwner = f;
+      p.classList.add('active');
+    }
+    applyFilters();
+  });
+});
+</script>
+</body>
+</html>
